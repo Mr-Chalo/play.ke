@@ -1,12 +1,11 @@
-import Head from "next/head";
+import { useRouter } from "next/router";
+import { useEffect } from "react";
 
-export default function Commingsoon(){
-    return <>
-    <Head>
-        <title>we are comming soon...</title>
-    </Head>
-    <div className="flex wh_100 flex-center comming_soon_page">
-        <h1 data-aos="fade-up">We are Comming soon...</h1>
-    </div>
-    </>
+// This old page now points to the tournaments list.
+export default function ComingSoon() {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/tournaments/");
+  }, [router]);
+  return null;
 }

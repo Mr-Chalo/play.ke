@@ -1,0 +1,16 @@
+{
+  "name": "Play KE Tournaments",
+  "short_name": "Play KE",
+  "description": "Book mobile gaming tournaments in Kenya, pay entry by M-Pesa and follow live brackets.",
+  "start_url": "/tournaments/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d1d1e",
+  "theme_color": "#5623d8",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
