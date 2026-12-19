@@ -1235,3 +1235,82 @@ img {
   color: #a991ff;
   text-decoration: underline;
 }
+
+/* ---------- Original scrolling hero (Swiper), made to fit phones ---------- */
+.pk_slider .swiper {
+  height: calc(100vh - 64px);
+  max-height: 760px;
+  min-height: 460px;
+}
+
+.pk_slider .swiper-inner .con_data {
+  left: 15px;
+  right: 15px;
+}
+
+.pk_slider .slider_text {
+  min-width: 0;
+  max-width: 600px;
+}
+
+.pk_slider .swiper-inner::before {
+  opacity: 0.45;
+}
+
+.pk_home_intro {
+  padding: 50px 0 10px;
+}
+
+.pk_home_intro h2 {
+  font-family: var(--title-font);
+  font-size: clamp(32px, 6vw, 56px);
+  line-height: 1.05;
+  color: #fff;
+  max-width: 820px;
+  margin: 12px 0;
+  text-transform: uppercase;
+}
+
+.pk_home_intro h2 span {
+  background: linear-gradient(90deg, #8f6bff, var(--tertiary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pk_home_intro p {
+  color: #d6d8dc;
+  max-width: 600px;
+  font-size: 18px;
+}
+
+.pk_home_intro + .container .pk_home_stats {
+  margin-top: 30px;
+}
+
+@media (max-width: 860px) {
+  .pk_slider .swiper {
+    height: 72vh;
+    min-height: 440px;
+  }
+
+  .pk_slider .swiper-slide {
+    height: 100%;
+  }
+
+  .pk_slider .con_data h1 {
+    font-size: 38px;
+  }
+
+  .pk_slider .d-val {
+    font-size: 32px;
+  }
+
+  .pk_slider .swiper-pagination {
+    right: 16px !important;
+    bottom: 16px !important;
+  }
+
+  .pk_home_intro p {
+    font-size: 16px;
+  }
+}

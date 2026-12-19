@@ -5,6 +5,7 @@ import { formatDate, formatKsh, listPosts, listTournaments } from "@/lib/api";
 import { GAMES } from "@/lib/core";
 import { SITE } from "@/lib/site";
 import TournamentCard from "@/components/TournamentCard";
+import HeroSlider from "@/components/HeroSlider";
 
 const FAQ = [
   ["How do I join a tournament?", "Open Tournaments, pick one that is open, fill in your name, game UID, M-Pesa number and team name, then approve the M-Pesa prompt on your phone."],
@@ -35,12 +36,14 @@ export default function Home() {
         <meta name="description" content="Book PUBG Mobile, Free Fire, CODM and Blood Strike tournaments in Kenya and pay entry by M-Pesa." />
       </Head>
 
-      <section className="pk_home_hero">
+      <HeroSlider tournaments={list} />
+
+      <section className="pk_home_intro">
         <div className="container">
           <div className="subtitle">Esports in Kenya</div>
-          <h1>
+          <h2>
             Kenya&apos;s No.1 <span>Esports Tournament</span> Platform
-          </h1>
+          </h2>
           <p>PUBG Mobile, Free Fire, Call of Duty and Blood Strike tournaments. Book your slot, pay entry by M-Pesa and play for real prizes.</p>
           <div className="pk_ctas">
             <Link href="/tournaments/" className="pk_btn">
