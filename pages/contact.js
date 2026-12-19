@@ -28,52 +28,60 @@ export default function Contact() {
   return (
     <>
       <Head>
-        <title>Contact | Play KE</title>
+        <title>Contact Us | Play KE</title>
       </Head>
-      <div className="pk_page">
-        <div className="container">
-          <div className="subtitle">Questions?</div>
-          <h2 className="title mt-15" style={{ fontSize: "clamp(32px, 6vw, 44px)" }}>
-            Contact us
-          </h2>
-          <div className="pk_two mt-2">
-            <form className="pk_form pk_panel" onSubmit={submit}>
-              <label htmlFor="name">Name</label>
-              <input id="name" value={f.name} onChange={set("name")} required autoComplete="name" />
-              <div className="pk_row">
-                <div>
-                  <label htmlFor="email">Email</label>
-                  <input id="email" type="email" value={f.email} onChange={set("email")} autoComplete="email" />
-                </div>
-                <div>
-                  <label htmlFor="phone">Phone</label>
-                  <input id="phone" value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" />
-                </div>
-              </div>
-              <label htmlFor="message">Message</label>
-              <textarea id="message" rows={6} value={f.message} onChange={set("message")} required />
-              {state.error && <p className="pk_error">{state.error}</p>}
-              {state.done && <p className="pk_ok mt-1">Thanks, your message reached the organisers.</p>}
-              <button className="pk_btn mt-2" disabled={state.busy}>
-                {state.busy ? "Sending…" : "Send message"}
-              </button>
-            </form>
-            <div className="pk_panel">
-              <h3>Quick help</h3>
-              {wa ? (
-                <a className="pk_btn green" href={wa} target="_blank" rel="noreferrer" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-                  <FaWhatsapp /> Chat on WhatsApp
-                </a>
-              ) : (
-                <p className="pk_muted">A WhatsApp chat button shows here once the support number is set.</p>
-              )}
-              {SITE.email && (
-                <p className="mt-1">
-                  Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-                </p>
-              )}
-              <p className="pk_muted mt-1">For a booking, include your team name and M-Pesa receipt so we can find it quickly.</p>
+      <div className="contact_page">
+        <div className="top_contact">
+          <div className="container">
+            <div className="w-100" data-aos="fade-right">
+              <div className="subtitle mtb-1">Do you have</div>
+              <h2 className="title mb-1">Any questions?</h2>
             </div>
+          </div>
+          <div className="de-gradient-edge-bottom"></div>
+        </div>
+        <div className="contact_us_form">
+          <div className="container contact_form">
+            <p>If you have any questions, please send us a message. For a booking, include your team name and M-Pesa receipt.</p>
+            {wa && (
+              <p>
+                <a className="btn_2 pk_wa" href={wa} target="_blank" rel="noreferrer">
+                  <FaWhatsapp /> Chat with us on WhatsApp
+                </a>
+              </p>
+            )}
+            {SITE.email && (
+              <p>
+                Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              </p>
+            )}
+            <form onSubmit={submit}>
+              <div className="left_contact">
+                <div className="login_input">
+                  <label htmlFor="name">Name:</label>
+                  <input type="text" id="name" placeholder="Your Name" value={f.name} onChange={set("name")} required autoComplete="name" />
+                </div>
+                <div className="login_input">
+                  <label htmlFor="email">Email:</label>
+                  <input type="email" id="email" placeholder="Your Email" value={f.email} onChange={set("email")} autoComplete="email" />
+                </div>
+                <div className="login_input">
+                  <label htmlFor="phone">Phone:</label>
+                  <input type="text" id="phone" placeholder="Your Phone" value={f.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" />
+                </div>
+                <div className="login_button">
+                  <button type="submit" disabled={state.busy}>
+                    {state.busy ? "SENDING…" : "SEND MESSAGE"}
+                  </button>
+                </div>
+                {state.error && <p className="pk_error">{state.error}</p>}
+                {state.done && <p className="pk_ok">Thanks, your message reached the organisers.</p>}
+              </div>
+              <div className="right_textara_contact">
+                <label htmlFor="message">Message:</label>
+                <textarea id="message" placeholder="Message" cols="30" rows="10" value={f.message} onChange={set("message")} required></textarea>
+              </div>
+            </form>
           </div>
         </div>
       </div>
