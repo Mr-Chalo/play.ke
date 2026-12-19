@@ -7,8 +7,8 @@ const Aoslayout = ({ children }) => {
     useEffect(() => {
         AOS.init({
             // Global settings for AOS
-            duration: 1250, // duration of the animation
-            offset: 200, // offset (in px) from the original trigger point
+            duration: 700, // duration of the animation
+            offset: 40, // offset (in px) from the original trigger point
             easing: 'ease', // default easing for AOS animations
             once: true // whether animation should happen only once - while scrolling down
         });

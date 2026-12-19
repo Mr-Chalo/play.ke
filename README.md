@@ -1,40 +1,68 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Play KE
 
-## Getting Started
+Mobile gaming tournaments in Kenya: players book a slot, pay the entry fee by M-Pesa and follow the bracket live.
 
-First, run the development server:
+Built with Next.js (pages router). Deploys on Vercel.
+
+## Pages
+
+- `/tournaments/` lists every tournament, with a filter per game.
+- `/tournament/?id=...` shows one tournament: details, the booking form, M-Pesa payment, the teams and the live bracket.
+- `/admin/` is the organiser page: create and edit tournaments, see registrations and payments, mark cash payments, draw the bracket and enter results.
+
+## Three ways to run it
+
+The site picks its mode from environment variables. Nothing secret lives in the code.
+
+| Mode | What you set | What happens |
+| --- | --- | --- |
+| Demo | nothing | Payments are simulated (a clearly marked pretend prompt). Bookings are saved in each visitor's browser. Admin password is `admin`. |
+| M-Pesa sandbox | the `MPESA_*` variables with Daraja sandbox keys | Real STK prompts from Safaricom's test system. No real money moves. |
+| Live | Supabase variables, `ADMIN_PASSWORD`, and `MPESA_ENV=production` with your own Paybill or Till | Real payments, bookings shared by everyone. |
+
+See `.env.example` for every variable.
+
+### Switching on the M-Pesa sandbox
+
+1. Create a free account at developer.safaricom.co.ke and create an app with "Lipa Na M-Pesa Sandbox" ticked.
+2. Copy the app's Consumer Key and Consumer Secret, and the sandbox passkey from the test credentials page.
+3. In Vercel, add `MPESA_ENV=sandbox`, `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE=174379`, `MPESA_PASSKEY`, and `MPESA_CALLBACK_URL=https://<your-site>/api/mpesa/callback/`.
+4. Redeploy. The banner on the tournament pages changes to "M-Pesa sandbox".
+
+The sandbox sends prompts only to Safaricom's test numbers, so use the test number Daraja shows you.
+
+### Switching on the shared database (Supabase)
+
+1. Create a free project at supabase.com.
+2. Open SQL Editor, paste `supabase/schema.sql` and run it.
+3. In Project Settings > API, copy the Project URL and the `service_role` key.
+4. In Vercel, add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and an `ADMIN_PASSWORD` of your choice, then redeploy.
+
+The `service_role` key is only used on the server. Never put it in a `NEXT_PUBLIC_` variable.
+
+### Going live with real money
+
+You need your own M-Pesa Paybill or Till number with Lipa na M-Pesa Online (STK push) enabled, and a Daraja app that has gone live for it. Then set `MPESA_ENV=production`, your shortcode, your live passkey and keys. Live payments require the Supabase database, so every payment is checked with Safaricom on the server before a slot is confirmed.
+
+## Phone app
+
+The site is an installable web app (PWA): `public/manifest.json`, `public/sw.js` and the icons in `public/icons/`. On Android, Chrome offers an "Install app" button. On iPhone, use Share > Add to Home Screen. A Play Store listing can be made later by wrapping the same site (Trusted Web Activity).
+
+## Local development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000/tournaments/.
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+`STATIC_DEMO=1 npm run build` builds a static copy (without the `pages/api` folder) for hosts that only serve files; it runs in demo mode only.
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+## How the code is laid out
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- `lib/core.js` has the booking rules (register, pay, bracket, results). It runs in the browser in demo mode and on the server with Supabase.
+- `lib/bracket.js` builds single-elimination brackets, with byes, and moves winners on.
+- `lib/localAdapter.js` stores demo data in the browser; `lib/server/supabaseAdapter.js` stores it in Supabase.
+- `lib/server/mpesa.js` talks to Daraja (STK push and status query).
+- `pages/api/` holds the server routes: `config`, `store`, `mpesa/stkpush`, `mpesa/query`, `mpesa/callback`.

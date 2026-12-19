@@ -1,245 +1,111 @@
 import Head from "next/head";
-import { useState } from 'react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import 'swiper/css';
-import 'swiper/css/pagination';
-import 'swiper/css/navigation';
-import { IoLogoYoutube } from "react-icons/io";
-import { Pagination, Navigation, Autoplay } from 'swiper/modules';
-import { FaTwitch } from "react-icons/fa";
-import 'aos/dist/aos.css';
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import HeroSlider from "@/components/HeroSlider";
+import InstallButton from "@/components/InstallButton";
+import { formatKsh, getTournament, listTournaments } from "@/lib/api";
+import { GAMES } from "@/lib/core";
+
+// Game Collection cards use the same cover pictures as the original site.
+const COVERS = {
+  codm: "https://upload.wikimedia.org/wikipedia/en/1/18/Call_of_Duty_WWII_Cover_Art.jpg",
+  freefire: "https://m.media-amazon.com/images/M/MV5BM2U5ZTIxMzUtMmQ5MC00YTdhLThjOWYtODUzNDQ0MThmMmQ4XkEyXkFqcGdeQXVyNzg5OTk2OA@@._V1_.jpg",
+  pubg: "https://images.g2a.com/newlayout/323x433/1x1x0/74e66c9db9fc/5f60934346177c244b47c552",
+  bloodstrike: "/images/covers/bloodstrike.jpg",
+};
+
+const FAQ = [
+  ["How do I join a tournament?", "Open Tournaments, pick one that is open, fill in your name, game UID, M-Pesa number and team name, then approve the M-Pesa prompt on your phone."],
+  ["What happens after I pay?", "Your booking shows Pending approval while the organisers check your details. Once you're approved, you get a confirmation and your dashboard shows the room ID and password before the first match."],
+  ["Which games can I play?", "PUBG Mobile, Free Fire, Call of Duty Mobile and Blood Strike. More games come as the community grows."],
+  ["Can I pay by card or PayPal?", "M-Pesa is the way to pay for now. Card and PayPal are planned."],
+  ["What if I can't play after paying?", "Contact the organisers before registration closes and we'll sort out your entry fee."],
+  ["How are winners paid?", "Prizes are sent by M-Pesa to the team captain's number after the final."],
+];
+
+function nicePrizes(text) {
+  return String(text || "")
+    .split("\n")
+    .map((l) => l.split(":"))
+    .filter((p) => p.length > 1)
+    .map(([place, ...v]) => ({ place: place.trim(), value: v.join(":").trim() }));
+}
 
 export default function Home() {
-
+  const [list, setList] = useState(null);
+  const [matches, setMatches] = useState([]);
   const [activeSection, setActiveSection] = useState(null);
-  const toggleAccordion = (sectionId) => {
-    setActiveSection((prevActiveSection) =>
-      prevActiveSection === sectionId ? null : sectionId
-    )
-  };
 
+  // Swap any Game Collection cover that failed to load (before the page woke up) for the game's own logo.
+  useEffect(() => {
+    document.querySelectorAll(".gallery-item img").forEach((img) => {
+      if (img.complete && img.naturalWidth === 0) img.dispatchEvent(new Event("error"));
+    });
+  }, []);
+
+  useEffect(() => {
+    listTournaments()
+      .then(async (l) => {
+        setList(l);
+        // Next matches: from live brackets, the ones with both teams known and no result yet.
+        const live = l.filter((t) => t.status === "in_progress");
+        const views = await Promise.all(live.map((t) => getTournament(t.id)));
+        const rows = [];
+        for (const v of views) {
+          if (!v) continue;
+          const names = Object.fromEntries(v.teams.map((x) => [x.id, x.team_name]));
+          for (const m of v.matches) if (m.team_a && m.team_b && !m.winner) rows.push({ ...m, a: names[m.team_a], b: names[m.team_b], t: v.tournament });
+        }
+        setMatches(rows.slice(0, 3));
+      })
+      .catch(() => setList([]));
+  }, []);
+
+  const open = (list || []).filter((t) => t.status !== "finished");
+  const fromFee = (game) => {
+    const fees = open.filter((t) => t.game === game && t.status === "open").map((t) => t.entry_fee);
+    return fees.length ? Math.min(...fees) : null;
+  };
+  const big = [...open].sort((a, b) => b.prize_pool - a.prize_pool)[0];
+  const prizes = big ? nicePrizes(big.prize_breakdown) : [];
+  const upcomingFill = matches.length ? [] : open.filter((t) => t.status === "open").slice(0, 3);
 
   return (
     <>
       <Head>
-        <title>Pro Gaming Website</title>
-        <meta name="description" content="Pro Gaming Website" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
-
+        <title>Play KE | Kenya&apos;s No.1 Esports Tournament Platform</title>
+        <meta name="description" content="Book PUBG Mobile, Free Fire, CODM and Blood Strike tournaments in Kenya and pay entry by M-Pesa." />
       </Head>
-      <section className="headerbgdata">
-        <div className="headerbg">
-          <Swiper
-            autoplay={{
-              delay: 3000,
-              disableOnInteraction: false
-            }}
-            direction="horizontal"
-            loop={true}
-            speed={1200}
-            watchSlidesProgress={true}
-            parallax={true}
-            pagination={{
-              clickable: true,
-              type: "fraction",
-              el: ".swiper-pagination"
-            }}
-            modules={[Pagination, Navigation, Autoplay]}
-            navigation={{
-              nextEl: '.swiper-button-next',
-              prevEl: '.swiper-button-prev',
-            }}
-            scrollbar={{ draggable: true }}
-          >
-            {/* Slide 1 */}
-            <SwiperSlide >
-              <div className="swiper-inner" style={{ background: "url('https://www.teahub.io/photos/full/25-259042_pubg-wallpaper-4k.jpg') no-repeat center center/cover" }}>
-                <div className="sw-caption">
-                  <div className="container" >
-                    <div className="con_data" >
-                      <div>
-                        <div className="h_blink mb-15" data-aos="fade-up" >Tournament Available</div>
-                        <h1 className="slider-title text-uppercase mb-1" data-aos="fade-up">PUBG MOBILE</h1>
-                      </div>
-                      <div>
-                        <p className="slider_text" data-aos="fade-up">Aute esse non magna elit dolore dolore dolor sit
-                          est. Ea occaecat ea duis laborum reprehenderit id cillum tempor
-                          cupidatat qui nisi proident nostrud dolore.</p>
-                        <div className="mt-1">
-                          <div className="d_starting" data-aos="fade-up">
-                            Starting at
-                          </div>
-                          <div data-aos="fade-up">
-                            <span className="d-cur">Ksh</span>
-                            <span className="d-val">200</span>
-                            <span className="d-period">/monthly</span>
-                          </div>
-                        </div>
-                        <a className="btn mt-1" href="/" >Book Game Tournament Now</a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="sw-overlay"></div>
-              </div>
-            </SwiperSlide>
 
-            {/* Slide 2 */}
-            <SwiperSlide >
-              <div className="swiper-inner" style={{ background: "url('https://akm-img-a-in.tosshub.com/businesstoday/images/story/202202/untitled_design_6-sixteen_nine.png?size=948:533') no-repeat center center/cover" }}>
-                <div className="sw-caption">
-                  <div className="container" >
-                    <div className="con_data" >
-                      <div>
-                        <div className="h_blink mb-15" data-aos="fade-up" >Tournament Available</div>
-                        <h1 className="slider-title text-uppercase mb-1" data-aos="fade-up">FREE FIRE</h1>
-                      </div>
-                      <div>
-                        <p className="slider_text" data-aos="fade-up">Aute esse non magna elit dolore dolore dolor sit
-                          est. Ea occaecat ea duis laborum reprehenderit id cillum tempor
-                          cupidatat qui nisi proident nostrud dolore.</p>
-                        <div className="mt-1">
-                          <div className="d_starting" data-aos="fade-up">
-                            Starting at
-                          </div>
-                          <div data-aos="fade-up">
-                            <span className="d-cur">Ksh</span>
-                            <span className="d-val">200</span>
-                            <span className="d-period">/monthly</span>
-                          </div>
-                        </div>
-                        <a className="btn mt-1" href="/" >Book Game Tournament Now</a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="sw-overlay"></div>
-              </div>
-            </SwiperSlide>
+      <HeroSlider tournaments={list} />
 
-            {/* Slide 3 */}
-            <SwiperSlide>
-              <div className="swiper-inner" style={{ background: "url('https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/blog/body/mw-wz/WZM-LIMITEDRELEASE-1128-001.jpg') no-repeat center center/cover" }}>
-                <div className="sw-caption">
-                  <div className="container" >
-                    <div className="con_data" >
-                      <div>
-                        <div className="h_blink mb-15" data-aos="fade-up" >Tournament Available</div>
-                        <h1 className="slider-title text-uppercase mb-1" data-aos="fade-up">CALL OF DUTY</h1>
-                      </div>
-                      <div>
-                        <p className="slider_text" data-aos="fade-up">Aute esse non magna elit dolore dolore dolor sit
-                          est. Ea occaecat ea duis laborum reprehenderit id cillum tempor
-                          cupidatat qui nisi proident nostrud dolore.</p>
-                        <div className="mt-1">
-                          <div className="d_starting" data-aos="fade-up">
-                            Starting at
-                          </div>
-                          <div data-aos="fade-up">
-                            <span className="d-cur">Ksh</span>
-                            <span className="d-val">200</span>
-                            <span className="d-period">/monthly</span>
-                          </div>
-                        </div>
-                        <a className="btn mt-1" href="/" >Book Game Tournament Now</a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="sw-overlay"></div>
-              </div>
-            </SwiperSlide>
-
-            {/* Slide 4 */}
-            <SwiperSlide>
-              <div className="swiper-inner" style={{ background: "url('https://cdn-www.bluestacks.com/bs-images/Wallpaper_com.netease.newspike.jpg') no-repeat center center/cover" }}>
-                <div className="sw-caption">
-                  <div className="container" >
-                    <div className="con_data" >
-                      <div>
-                        <div className="h_blink mb-15" data-aos="fade-up" >Tournament Available</div>
-                        <h1 className="slider-title text-uppercase mb-1" data-aos="fade-up">BLOOD STRIKE</h1>
-                      </div>
-                      <div>
-                        <p className="slider_text" data-aos="fade-up">Aute esse non magna elit dolore dolore dolor sit
-                          est. Ea occaecat ea duis laborum reprehenderit id cillum tempor
-                          cupidatat qui nisi proident nostrud dolore.</p>
-                        <div className="mt-1">
-                          <div className="d_starting" data-aos="fade-up">
-                            Starting at
-                          </div>
-                          <div data-aos="fade-up">
-                            <span className="d-cur">Ksh</span>
-                            <span className="d-val">200</span>
-                            <span className="d-period">/monthly</span>
-                          </div>
-                        </div>
-                        <a className="btn mt-1" href="/" >Book Game Tournament Now</a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="sw-overlay"></div>
-              </div>
-            </SwiperSlide>
-
-            <div className="swiper-pagination"></div>
-
-            <div className="swiper-button-prev"></div>
-            <div className="swiper-button-next"></div>
-
-            <div className="swiper-scrollbar"></div>
-          </Swiper>
-        </div>
-      </section >
       <section className="premiumserver">
         <div className="container">
           <div className="flex flex-wrap">
             <div className="w-100" data-aos="fade-right">
-              <div className="subtitle mtb-1" >Incredibly features</div>
-              <h2 className="title mb-1">Premium Game Services</h2>
+              <div className="subtitle mtb-1">Kenya&apos;s No.1 esports tournament platform</div>
+              <h2 className="title mb-1">Why players choose Play KE</h2>
             </div>
             <div className="w-100 flex mt-1 p_de_cont">
-              <div className="p_details" data-aos="fade-up">
-                <div>
-                  <img src="/images/icons/1.png" className="mb20" alt="" />
-                  <h4>Super Quick Booking</h4>
-                  <p>Dolor minim in pariatur in deserunt laboris eu pariatur labore excepteur cupidatat
-                    cupidatat duis dolor in.</p>
+              {[
+                ["/images/icons/1.png", "Super Quick Booking", "Pick a tournament, enter your game UID and pay by M-Pesa. Your slot is booked in under a minute."],
+                ["/images/icons/2.png", "Approved Player Badge", "Every team is checked by the organisers, and approved teams carry a badge on the bracket."],
+                ["/images/icons/3.png", "Secure M-Pesa Payments", "Payments are confirmed with Safaricom before a slot is held. No cash, no screenshots."],
+                ["/images/icons/4.png", "Fast Support System", "Questions about a match or a payment? Reach the organisers on WhatsApp or the contact form."],
+              ].map(([icon, h, p], i) => (
+                <div className="p_details" data-aos={i % 2 ? "fade-down" : "fade-up"} key={h}>
+                  <div>
+                    <img src={icon} className="mb20" alt="" />
+                    <h4>{h}</h4>
+                    <p>{p}</p>
+                  </div>
                 </div>
-              </div>
-
-              <div className="p_details" data-aos="fade-down">
-                <div>
-                  <img src="/images/icons/2.png" className="mb20" alt="" />
-                  <h4>Premium user Badge</h4>
-                  <p>Dolor minim in pariatur in deserunt laboris eu pariatur labore excepteur cupidatat
-                    cupidatat duis dolor in.</p>
-                </div>
-              </div>
-
-              <div className="p_details" data-aos="fade-up">
-                <div>
-                  <img src="/images/icons/3.png" className="mb20" alt="" />
-                  <h4>DDos Protection</h4>
-                  <p>Dolor minim in pariatur in deserunt laboris eu pariatur labore excepteur cupidatat
-                    cupidatat duis dolor in.</p>
-                </div>
-              </div>
-
-              <div className="p_details" data-aos="fade-down">
-                <div>
-                  <img src="/images/icons/4.png" className="mb20" alt="" />
-                  <h4>Fast Support System</h4>
-                  <p>Dolor minim in pariatur in deserunt laboris eu pariatur labore excepteur cupidatat
-                    cupidatat duis dolor in.</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
+
       <section className="startgame">
         <div className="container p-relative">
           <div className="flex p-relative">
@@ -247,362 +113,197 @@ export default function Home() {
               <div className="p-relative wh-100" data-aos="zoom-out-up">
                 <div className="flex game_bg">
                   <div className="w-50">
-                    <div className="subtitle mb-1" data-aos="fade-right">Start your game</div>
-                    <h2 className="title" data-aos="fade-up">Unlock Your Gaming Full Potential</h2>
-                    <p className="mb-15" data-aos="fade-left">Aute esse non magna elit dolore dolore dolor sit est. Ea occaecat
-                      ea duis laborum reprehenderit id cillum tempor cupidatat qui nisi proident
-                      nostrud dolore id do eiusmod. Lorem ipsum non labore.</p>
-                    <a className="btn_2" href="/">Book a 1 v 1</a>
+                    <div className="subtitle mb-1">Start your game</div>
+                    <h2 className="title">Unlock Your Gaming Full Potential</h2>
+                    <p className="mb-15">
+                      Think you&apos;re the best in your group? Book a 1v1 duel night, pay your entry by M-Pesa and settle it on the bracket.
+                    </p>
+                    <Link className="btn_2" href="/tournaments/?game=codm">
+                      Book a 1 v 1
+                    </Link>
                   </div>
-                  <img src="/images/misc/avatar.webp" className="s_img2" alt="gameimg" data-aos="zoom-out" />
+                  <img src="/images/misc/avatar.webp" className="s_img2" alt="" data-aos="zoom-out" />
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
+
       <section className="s-locations">
         <div className="container">
           <div className="flex gap-1">
             <div className="w-50" data-aos="fade-right">
-              <img src="/images/misc/server.webp" className="img-fluid mb-sm-30 wow fadeIn" alt="" />
+              <img src="/images/slider/2.webp" className="img-fluid mb-sm-30 pk_rounded" alt="" />
             </div>
-
             <div className="w-50 gap-1" data-aos="fade-left">
-              <div className="subtitle mb-1">Server locations</div>
-              <h2 className="title"><span className="text-gradient">25</span> servers available worldwide for your
-                game.</h2>
-              <p className="mt-1">Our collection of game server hosting options encompasses the most in-demand
-                platforms of today. Within our offerings, you'll discover an extensive array of specialized
-                tools and features tailored to each game, all of which
-                we diligently keep up to date in sync with game and mod updates.</p>
-
+              <div className="subtitle mb-1">How it works</div>
+              <h2 className="title">
+                <span className="text-gradient">4</span> steps from sign-up to the final.
+              </h2>
+              <p className="mt-1">Everything happens on your phone: booking, payment, approval and the room details for your match.</p>
               <ul className="de-server mt-1">
-                <li>London, England</li>
-                <li>Paris, France</li>
-                <li>Frankut, Germany</li>
-                <li>Amsterdam, Netherlands</li>
-                <li>Stockholm, Sweden</li>
-                <li>Helsinki, Finland</li>
-                <li>Los Angeles, USA</li>
-                <li><a href="/">View all available servers</a></li>
+                <li>1. Pick a tournament</li>
+                <li>2. Pay entry by M-Pesa</li>
+                <li>3. Get approved</li>
+                <li>4. Get the room ID and play</li>
+                <li>
+                  <Link href="/tournaments/">View all tournaments</Link>
+                </li>
               </ul>
-
             </div>
           </div>
         </div>
       </section>
+
       <section className="section upcoming" aria-labelledby="upcoming-label" id="tournament">
         <div className="de-gradient-edge-top"></div>
         <div className="de-gradient-edge-bottom"></div>
         <div className="container">
           <div className="upcoming_cards_sec">
-            <p className="section-subtitle" data-aos="fade-up" id="upcoming-label" >
+            <p className="section-subtitle" data-aos="fade-up" id="upcoming-label">
               Upcoming Matches
             </p>
-
             <h2 className="section-title" data-aos="fade-up">
-              Battles Extreme <br /> Masters <span>Tournament</span>
+              Play KE <br /> Live <span>Tournaments</span>
             </h2>
-
-            <p className="section-text" >
-              Our success in creating business solutions is due in large part to our talented and highly committed team.
-            </p>
+            <p className="section-text">The next matches on our live brackets. Results update as soon as the organisers enter them.</p>
 
             <ol className="upcoming-list">
-
-              <li className="upcoming-item">
-
-                <div className="upcoming-card left has-before revealed" data-aos="fade-right">
-
-                  <img src="/images/team-logo-1.png" width="86" height="81" loading="lazy" alt="Purple Death Cadets" className="card-banner" />
-
-                  <h3 className="card-title">Purple Death Cadets</h3>
-
-                  <div className="card-meta">Group 04 | Match 06th</div>
-
-                </div>
-
-                <div className="upcoming-time revealed" data-aos="fade-up">
-                  <time className="time" dateTime="10:00">10:00</time>
-
-                  <time className="date" dateTime="2022-05-25">25TH May 2024</time>
-
-                  <div className="social-wrapper">
-                    <a href="#" className="social-link">
-                      <IoLogoYoutube />
-                    </a>
-
-                    <a href="#" className="social-link">
-                      <FaTwitch />
-                    </a>
+              {matches.map((m, i) => (
+                <li className="upcoming-item" key={m.id}>
+                  <div className="upcoming-card left has-before revealed" data-aos="fade-right">
+                    <img src={`/images/team-logo-${(i * 2) % 6 + 1}.png`} width="86" height="81" loading="lazy" alt="" className="card-banner" />
+                    <h3 className="card-title">{m.a}</h3>
+                    <div className="card-meta">{GAMES[m.t.game]?.name}</div>
                   </div>
-                </div>
-
-                <div className="upcoming-card right has-before revealed" data-aos="fade-left">
-
-                  <img src="/images/team-logo-2.png" width="86" height="81" loading="lazy" alt="Trigger Brain Squad" className="card-banner" />
-
-                  <h3 className="h3 card-title">Trigger Brain Squad</h3>
-
-                  <div className="card-meta">Group 04 | Match 06th</div>
-
-                </div>
-
-              </li>
-
-              <li className="upcoming-item">
-
-                <div className="upcoming-card left has-before revealed" data-aos="fade-right">
-
-                  <img src="/images/team-logo-3.png" width="86" height="81" loading="lazy" alt="The Black Hat Hackers" className="card-banner" />
-
-                  <h3 className="h3 card-title">The Black Hat Hackers</h3>
-
-                  <div className="card-meta">Group 05 | Match 02nd</div>
-
-                </div>
-
-                <div className="upcoming-time revealed" data-aos="fade-up">
-                  <time className="time" dateTime="12:30">12:30</time>
-
-                  <time className="date" dateTime="2024-01-10">10TH Jan 2024</time>
-
-                  <div className="social-wrapper">
-                    <a href="#" className="social-link">
-                      <IoLogoYoutube />
-                    </a>
-
-                    <a href="#" className="social-link">
-                      <FaTwitch />
-                    </a>
+                  <div className="upcoming-time revealed" data-aos="fade-up">
+                    <time className="time">VS</time>
+                    <time className="date">{m.t.title}</time>
+                    <div className="social-wrapper">
+                      <Link href={`/tournament/?id=${m.t.id}`} className="pk_mini_link">
+                        Bracket
+                      </Link>
+                    </div>
                   </div>
-                </div>
-
-                <div className="upcoming-card right has-before revealed" data-aos="fade-left">
-
-                  <img src="/images/team-logo-4.png" width="86" height="81" loading="lazy" alt="Your Worst Nightmare" className="card-banner" />
-
-                  <h3 className="h3 card-title">Your Worst Nightmare</h3>
-
-                  <div className="card-meta">Group 05 | Match 02nd</div>
-
-                </div>
-
-              </li>
-
-              <li className="upcoming-item">
-
-                <div className="upcoming-card left has-before revealed" data-aos="fade-right">
-
-                  <img src="/images/team-logo-5.png" width="86" height="81" loading="lazy" alt="Witches And Quizards" className="card-banner" />
-
-                  <h3 className="h3 card-title">Witches And Quizards</h3>
-
-                  <div className="card-meta">Group 02 | Match 03rd</div>
-
-                </div>
-
-                <div className="upcoming-time revealed" data-aos="fade-up">
-                  <time className="time" dateTime="04:20">04:20</time>
-
-                  <time className="date" dateTime="2024-12-15">15th Dec 2024</time>
-
-                  <div className="social-wrapper">
-                    <a href="#" className="social-link">
-                      <IoLogoYoutube />
-                    </a>
-
-                    <a href="#" className="social-link">
-                      <FaTwitch />
-                    </a>
+                  <div className="upcoming-card right has-before revealed" data-aos="fade-left">
+                    <img src={`/images/team-logo-${(i * 2 + 1) % 6 + 1}.png`} width="86" height="81" loading="lazy" alt="" className="card-banner" />
+                    <h3 className="h3 card-title">{m.b}</h3>
+                    <div className="card-meta">{GAMES[m.t.game]?.name}</div>
                   </div>
-                </div>
-
-                <div className="upcoming-card right has-before revealed" data-aos="fade-left">
-
-                  <img src="/images/team-logo-6.png" width="86" height="81" loading="lazy" alt="Resting Bitch Faces" className="card-banner" />
-
-                  <h3 className="h3 card-title">Resting Bitch Faces</h3>
-
-                  <div className="card-meta">Group 02 | Match 03rd</div>
-
-                </div>
-
-              </li>
-
+                </li>
+              ))}
+              {upcomingFill.map((t, i) => (
+                <li className="upcoming-item" key={t.id}>
+                  <div className="upcoming-card left has-before revealed" data-aos="fade-right">
+                    <img src={`/images/team-logo-${(i * 2) % 6 + 1}.png`} width="86" height="81" loading="lazy" alt="" className="card-banner" />
+                    <h3 className="card-title">Your team</h3>
+                    <div className="card-meta">{GAMES[t.game]?.name}</div>
+                  </div>
+                  <div className="upcoming-time revealed" data-aos="fade-up">
+                    <time className="time">{new Date(t.starts_at).toLocaleTimeString("en-KE", { timeZone: "Africa/Nairobi", hour: "2-digit", minute: "2-digit" })}</time>
+                    <time className="date">{new Date(t.starts_at).toLocaleDateString("en-KE", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", year: "numeric" })}</time>
+                    <div className="social-wrapper">
+                      <Link href={`/tournament/?id=${t.id}`} className="pk_mini_link">
+                        Book
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="upcoming-card right has-before revealed" data-aos="fade-left">
+                    <img src={`/images/team-logo-${(i * 2 + 1) % 6 + 1}.png`} width="86" height="81" loading="lazy" alt="" className="card-banner" />
+                    <h3 className="h3 card-title">{t.title}</h3>
+                    <div className="card-meta">{formatKsh(t.entry_fee)} entry</div>
+                  </div>
+                </li>
+              ))}
             </ol>
           </div>
-
-
         </div>
       </section>
+
       <section className="jarallax">
         <div className="de-gradient-edge-top"></div>
         <div className="de-gradient-edge-bottom"></div>
         <div className="container mt-3 game-cards">
           <div className="flex flex-sb">
             <div>
-              <div className="subtitle" data-aos="fade-right">Most complete</div>
-              <h2 className="title mt-15" data-aos="fade-left">Game Collection</h2>
+              <div className="subtitle" data-aos="fade-right">
+                Most complete
+              </div>
+              <h2 className="title mt-15" data-aos="fade-left">
+                Game Collection
+              </h2>
             </div>
             <div data-aos="fade-left">
-              <a className="btn_2" href="game-server-1.html">View all games</a>
+              <Link className="btn_2" href="/tournaments/">
+                View all tournaments
+              </Link>
             </div>
           </div>
           <div className="flex flex-wrap flex-sb g-cards">
-            <div className="gallery-item" data-aos="zoom-in-down" data-aos-duration="1500">
-              <div className="d-overlay">
-                <div className="d-label">
-                  20% OFF
+            {["codm", "freefire", "pubg", "bloodstrike"].map((g, i) => (
+              <div className="gallery-item" data-aos="zoom-in-down" data-aos-duration={1500 + i * 300} key={g}>
+                <div className="d-overlay">
+                  {fromFee(g) && <div className="d-label">OPEN</div>}
+                  <div className="d-text">
+                    <h4>{GAMES[g].name}</h4>
+                    <p>{fromFee(g) ? <>Starting at <span className="price">{formatKsh(fromFee(g))}</span></> : "New tournaments soon"}</p>
+                    <Link className="btn_2 w-100" href={`/tournaments/?game=${g}`}>
+                      Book Now
+                    </Link>
+                  </div>
                 </div>
-                <div className="d-text">
-                  <h4>Call of Duty</h4>
-                  <p>Starting at <span className="price">Ksh14.99</span></p>
-                  <a className="btn_2 w-100" href="pricing-table-one.html">Book Now</a>
-                </div>
+                <img
+                  src={COVERS[g]}
+                  className="img-fluid"
+                  alt={GAMES[g].name}
+                  onError={(e) => {
+                    // If the outside picture is gone, show the game's own logo instead.
+                    if (e.currentTarget.dataset.fb) return;
+                    e.currentTarget.dataset.fb = "1";
+                    e.currentTarget.src = GAMES[g].image;
+                    e.currentTarget.classList.add("pk_fallback");
+                  }}
+                />
               </div>
-              <img src="https://upload.wikimedia.org/wikipedia/en/1/18/Call_of_Duty_WWII_Cover_Art.jpg" className="img-fluid" alt="" />
-            </div>
-
-            <div className="gallery-item" data-aos="zoom-in-down" data-aos-duration="1800">
-              <div className="d-overlay">
-                <div className="d-label">
-                  20% OFF
-                </div>
-                <div className="d-text">
-                  <h4>FREE FIRE</h4>
-                  <p>Starting at <span className="price">Ksh14.99</span></p>
-                  <a className="btn_2 w-100" href="pricing-table-one.html">Book Now</a>
-                </div>
-              </div>
-              <img src="https://m.media-amazon.com/images/M/MV5BM2U5ZTIxMzUtMmQ5MC00YTdhLThjOWYtODUzNDQ0MThmMmQ4XkEyXkFqcGdeQXVyNzg5OTk2OA@@._V1_.jpg" className="img-fluid " alt="" />
-            </div>
-
-            <div className="gallery-item" data-aos="zoom-in-down" data-aos-duration="2000">
-              <div className="d-overlay">
-                <div className="d-label">
-                  20% OFF
-                </div>
-                <div className="d-text">
-                  <h4>PUBG Mobile</h4>
-                  <p>Starting at <span className="price">Ksh14.99</span></p>
-                  <a className="btn_2 w-100" href="pricing-table-one.html">Book Now</a>
-                </div>
-              </div>
-              <img src="https://images.g2a.com/newlayout/323x433/1x1x0/74e66c9db9fc/5f60934346177c244b47c552" className="img-fluid " alt="" />
-            </div>
-
-            <div className="gallery-item" data-aos="zoom-in-down" data-aos-duration="2200">
-              <div className="d-overlay">
-                <div className="d-label">
-                  20% OFF
-                </div>
-                <div className="d-text">
-                  <h4>BLOODSTRIKE</h4>
-                  <p>Starting at <span className="price">Ksh14.99</span></p>
-                  <a className="btn_2 w-100" href="pricing-table-one.html">Book Now</a>
-                </div>
-              </div>
-              <img src="/images/covers/bloodstrike.jpg" className="img-fluid " alt="" />
-            </div>
-
-            <div className="gallery-item" data-aos="fade-right">
-              <div className="d-overlay">
-                <div className="d-label">
-                  20% OFF
-                </div>
-                <div className="d-text">
-                  <h4>Galactic Odyssey</h4>
-                  <p>Starting at <span className="price">Ksh14.99</span></p>
-                  <a className="btn_2 w-100" href="pricing-table-one.html">Book Now</a>
-                </div>
-              </div>
-              <img src="/images/covers/5.webp" className="img-fluid " alt="" />
-            </div>
-
-            <div className="gallery-item" data-aos="fade-right">
-              <div className="d-overlay">
-                <div className="d-label">
-                  20% OFF
-                </div>
-                <div className="d-text">
-                  <h4>Warfare Legends</h4>
-                  <p>Starting at <span className="price">Ksh14.99</span></p>
-                  <a className="btn_2 w-100" href="pricing-table-one.html">Book Now</a>
-                </div>
-              </div>
-              <img src="/images/covers/6.webp" className="img-fluid " alt="" />
-            </div>
-
-            <div className="gallery-item" data-aos="fade-right" >
-              <div className="d-overlay">
-                <div className="d-label">
-                  20% OFF
-                </div>
-                <div className="d-text">
-                  <h4>Raceway Revolution</h4>
-                  <p>Starting at <span className="price">Ksh14.99</span></p>
-                  <a className="btn_2 w-100" href="pricing-table-one.html">Book Now</a>
-                </div>
-              </div>
-              <img src="/images/covers/7.webp" className="img-fluid " alt="" />
-            </div>
-
-            <div className="gallery-item sandbox" data-aos="fade-right">
-              <div className="d-overlay">
-                <div className="d-label">
-                  20% OFF
-                </div>
-                <div className="d-text">
-                  <h4>Starborne Odyssey</h4>
-                  <p>Starting at <span className="price">Ksh14.99</span></p>
-                  <a className="btn_2 w-100" href="pricing-table-one.html">Book Now</a>
-                </div>
-              </div>
-              <img src="/images/covers/8.webp" className="img-fluid" alt="" />
-            </div>
-
+            ))}
           </div>
         </div>
       </section>
-      <section className="prize_pool">
-        <div className="de-gradient-edge-top"></div>
-        <div className="de-gradient-edge-bottom"></div>
-        <div className="container">
-          <h2 data-aos="fade-up">TOTAL PRIZEPOOL</h2>
-          <h1 data-aos="fade-up">Ksh75,000</h1>
-          <div className="prize_sec">
-            <div className="prize_data" data-aos="fade-up">
-              <h4>1ST PLACE</h4>
-              <h3>Ksh28,000</h3>
-            </div>
-            <div className="second_t_prize flex flex-ar">
-              <div className="prize_data" data-aos="fade-right">
-                <h4>2ND PLACE</h4>
-                <h3>Ksh18,000</h3>
-              </div>
-              <div className="prize_data" data-aos="fade-left">
-                <h4>3RD PLACE</h4>
-                <h3>Ksh12,000</h3>
-              </div>
-            </div>
-            <div className="second_t_prize flex flex-center gap-3" data-aos="fade-up">
-              <div className="prize_data">
-                <h4>4TH PLACE</h4>
-                <h3>Ksh8,000</h3>
-              </div>
-              <div className="prize_data">
-                <h4>5TH PLACE</h4>
-                <h3>Ksh4,000</h3>
-              </div>
-            </div>
-            <div className="tourmvp" data-aos="fade-up">TOURNAMENT MVP : Ksh5000</div>
-           
-          </div>
-        </div>
 
-      </section>
+      {big && (
+        <section className="prize_pool">
+          <div className="de-gradient-edge-top"></div>
+          <div className="de-gradient-edge-bottom"></div>
+          <div className="container">
+            <h2 data-aos="fade-up">TOTAL PRIZEPOOL</h2>
+            <h1 data-aos="fade-up">{formatKsh(big.prize_pool).replace(" ", "")}</h1>
+            <p className="pk_prize_for">{big.title}</p>
+            <div className="prize_sec">
+              {prizes[0] && (
+                <div className="prize_data" data-aos="fade-up">
+                  <h4>{prizes[0].place.toUpperCase()} PLACE</h4>
+                  <h3>{prizes[0].value.replace(" ", "")}</h3>
+                </div>
+              )}
+              {prizes.length > 1 && (
+                <div className="second_t_prize flex flex-ar">
+                  {prizes.slice(1, 3).map((p) => (
+                    <div className="prize_data" data-aos="fade-up" key={p.place}>
+                      <h4>{p.place.toUpperCase()} PLACE</h4>
+                      <h3>{p.value.replace(" ", "")}</h3>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Link className="tourmvp" href={`/tournament/?id=${big.id}`} data-aos="fade-up">
+                BOOK YOUR SLOT · ENTRY {formatKsh(big.entry_fee).toUpperCase()}
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="anyquestion">
         <div className="container">
           <div className="flex flex-col flex-left flex-wrap">
@@ -611,149 +312,45 @@ export default function Home() {
               <h2 className="title mt-1">Any questions?</h2>
             </div>
             <div className="flex mt-15 gap-15" id="accordionContainer">
-              <div className="w-50">
-                <div className="accordion-section" data-aos="fade-up">
-                  <div className="accordion-section-title" onClick={() => toggleAccordion('section1')} >
-                    <div className="accordion-header" >
-                      How to Join Tournaments?
-                    </div>
-                    <div className={`accordion-section-content Ksh{activeSection === 'section1' && 'active'}`} id="section1" >
-                      <p>Game hosting refers to the process of renting or setting up servers to run
-                        multiplayer online games. These servers allow players to connect and play
-                        together in the same game world.</p>
-                    </div>
-                  </div>
-                  <div className="accordion-section-title" onClick={() => toggleAccordion('section2')}>
-                    <div className="accordion-header" >
-                      Why do I need game hosting?
-                    </div>
-                    <div className={`accordion-section-content Ksh{activeSection === 'section2' && 'active'}`} id="section2">
-                      <p>Game hosting is essential for multiplayer gaming. It provides a dedicated
-                        server
-                        where players can join, ensuring a smooth and lag-free gaming experience. It
-                        also allows you to customize game settings and mods.</p>
-                    </div>
-                  </div>
-                  <div className="accordion-section-title" onClick={() => toggleAccordion('section3')}>
-                    <div className="accordion-header">
-                      How do I choose a game hosting provider?
-                    </div>
-                    <div className={`accordion-section-content Ksh{activeSection === 'section3' && 'active'}`} id="section3">
-                      <p>Consider factors like server location, performance, scalability, customer
-                        support, and price when choosing a game hosting provider. Read reviews and
-                        ask
-                        for recommendations from fellow gamers.</p>
-                    </div>
-                  </div>
-                  <div className="accordion-section-title" onClick={() => toggleAccordion('section4')}>
-                    <div className="accordion-header">
-                      What types of games can I host?
-                    </div>
-                    <div className={`accordion-section-content Ksh{activeSection === 'section4' && 'active'}`} id="section4">
-                      <p>You can host various types of games, including first-person shooters,
-                        role-playing games, survival games, strategy games, and more. The type of
-                        game
-                        hosting you need depends on the game's requirements.</p>
-                    </div>
-                  </div>
-                  <div className="accordion-section-title" onClick={() => toggleAccordion('section5')}>
-                    <div className="accordion-header">
-                      What is server latency or ping?
-                    </div>
-                    <div className={`accordion-section-content Ksh{activeSection === 'section5' && 'active'}`} id="section5">
-                      <p>Server latency or ping measures the time it takes for data to travel between
-                        your
-                        computer and the game server. Lower ping values indicate better
-                        responsiveness
-                        and less lag.</p>
-                    </div>
+              {[FAQ.slice(0, 3), FAQ.slice(3)].map((col, c) => (
+                <div className="w-50" key={c}>
+                  <div className="accordion-section" data-aos="fade-up">
+                    {col.map(([q, a], i) => {
+                      const id = `section${c * 3 + i + 1}`;
+                      return (
+                        <div className="accordion-section-title" key={id} onClick={() => setActiveSection(activeSection === id ? null : id)}>
+                          <div className="accordion-header">{q}</div>
+                          <div className={`accordion-section-content ${activeSection === id ? "active" : ""}`} id={id}>
+                            <p>{a}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-              </div>
-              <div className="w-50">
-                <div className="accordion-section">
-                  <div className="accordion-section" data-aos="fade-down">
-                    <div className="accordion-section-title" onClick={() => toggleAccordion('section6')}>
-                      <div className="accordion-header">
-                        How do I manage a game server?
-                      </div>
-                      <div className={`accordion-section-content Ksh{activeSection === 'section6' && 'active'}`} id="section6">
-                        <p>Game server management varies depending on the hosting provider and game
-                          type.
-                          Typically, you'll have access to a control panel or command-line
-                          interface to
-                          configure settings, mods, and player access.</p>
-                      </div>
-                    </div>
-                    <div className="accordion-section-title" onClick={() => toggleAccordion('section7')}>
-                      <div className="accordion-header">
-                        Can I run mods on my game server?
-                      </div>
-                      <div className={`accordion-section-content Ksh{activeSection === 'section7' && 'active'}`} id="section7">
-                        <p>Yes, many game hosting providers support mods. You can install and manage
-                          mods to
-                          enhance gameplay or customize the game to your liking.</p>
-                      </div>
-                    </div>
-                    <div className="accordion-section-title" onClick={() => toggleAccordion('section8')}>
-                      <div className="accordion-header">
-                        What is DDoS protection, and do I need it?
-                      </div>
-                      <div className={`accordion-section-content Ksh{activeSection === 'section8' && 'active'}`} id="section8">
-                        <p>DDoS (Distributed Denial of Service) protection helps defend your game
-                          server
-                          from malicious attacks that could disrupt gameplay. It's essential for
-                          maintaining server stability, especially for popular games.</p>
-                      </div>
-                    </div>
-                    <div className="accordion-section-title" onClick={() => toggleAccordion('section9')}>
-                      <div className="accordion-header">
-                        How much does game hosting cost?
-                      </div>
-                      <div className={`accordion-section-content Ksh{activeSection === 'section9' && 'active'}`} id="section9">
-                        <p>Game hosting costs vary depending on the provider, server type, and game.
-                          Prices
-                          can range from a few dollars per month for small servers to hundreds for
-                          high-performance dedicated servers.</p>
-                      </div>
-                    </div>
-                    <div className="accordion-section-title" onClick={() => toggleAccordion('section10')}>
-                      <div className="accordion-header">
-                        Is there 24/7 customer support?
-                      </div>
-                      <div className={`accordion-section-content Ksh{activeSection === 'section10' && 'active'}`} id="section10">
-                        <p>Many reputable game hosting providers offer 24/7 customer support to
-                          assist with
-                          technical issues and server management.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>
-
       </section>
+
       <section className="downloadnow">
         <div className="container">
-          <div className="donwloadbg flex p-relative" >
+          <div className="donwloadbg flex p-relative">
             <div className="w-50" data-aos="fade-up">
-              <div className="subtitle mb-1">Download now</div>
-              <h2 className="title mb-1">Manage your server from mobile device</h2>
-              <p className="mb-1">Enim sit laborum enim ut in excepteur aliqua consequat est ut aliquip nostrud
-                sunt
-                deserunt consequat fugiat adipisicing minim aliquip do adipisicing cupidatat esse ut
-                irure incididunt ullamco dolor laboris anim
-                ea do ut anim.</p>
-              <a href="download.html"><img src="/images/misc/download-appstore.webp" alt="download" /></a>&nbsp;
-              <a href="download.html"><img src="/images/misc/download-playstore.webp" alt="download" /></a>
+              <div className="subtitle mb-1">Get the app</div>
+              <h2 className="title mb-1">Play KE on your home screen</h2>
+              <p className="mb-1">
+                Install Play KE like an app: it opens full screen, loads fast and keeps your bookings one tap away. On iPhone, tap Share and then Add to
+                Home Screen.
+              </p>
+              <InstallButton />
             </div>
-
             <img src="/images/misc/man-with-phone.webp" className="dw-img" alt="" data-aos="zoom-out" />
           </div>
         </div>
       </section>
+
       <section className="paymentmethods">
         <div className="container">
           <div className="flex flex-sb">
@@ -763,34 +360,16 @@ export default function Home() {
             </div>
             <div data-aos="fade-left">
               <div className="flex gap-15">
-                <div className="py-img" data-bgcolor="rgba(255, 255, 255, .05)">
-                  <img src="/images/payments/visa.webp" className="img-fluid" alt="" />
-                </div>
-
-                <div className="py-img" data-bgcolor="rgba(255, 255, 255, .05)">
-                  <img src="/images/payments/mastercard.webp" className="img-fluid" alt="" />
-                </div>
-
-                <div className="py-img" data-bgcolor="rgba(255, 255, 255, .05)">
-                  <img src="/images/payments/paypal.webp" className="img-fluid" alt="" />
-                </div>
-
-                <div className="py-img" data-bgcolor="rgba(255, 255, 255, .05)">
-                  <img src="/images/payments/skrill.webp" className="img-fluid" alt="" />
-                </div>
-
-                <div className="py-img" data-bgcolor="rgba(255, 255, 255, .05)">
-                  <img src="/images/payments/jcb.webp" className="img-fluid" alt="" />
-                </div>
-
-                <div className="py-img" data-bgcolor="rgba(255, 255, 255, .05)">
-                  <img src="/images/payments/american-express.webp" className="img-fluid" alt="" />
+                <div className="py-img pk_pay_badge mpesa">M-PESA</div>
+                <div className="py-img pk_pay_badge soon">
+                  Card &amp; PayPal
+                  <small>coming soon</small>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </section >
+      </section>
     </>
   );
 }

@@ -1,0 +1,482 @@
+/* =========================================================
+   Play KE: fixes and futuristic polish on top of the original design.
+   Keeps the original layout and colours; adds neon glow, glass panels
+   and makes every section fit a phone.
+   ========================================================= */
+
+:root {
+  --pk-neon: #7b5cff;
+  --pk-neon-2: #e615af;
+  --pk-glow: 0 0 18px rgba(123, 92, 255, 0.55), 0 0 42px rgba(230, 21, 175, 0.18);
+}
+
+/* ---------- Header (original, cleaned up) ---------- */
+.pk_logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Manrope", sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.pk_logo b {
+  color: var(--pk-neon-2);
+  text-shadow: 0 0 14px rgba(230, 21, 175, 0.7);
+}
+
+.pk_logo_pad {
+  font-size: 44px;
+  color: var(--pk-neon);
+  filter: drop-shadow(0 0 8px rgba(123, 92, 255, 0.8));
+}
+
+header {
+  transition: background 0.3s;
+}
+
+header.pk_header_inner {
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.85), rgba(10, 8, 20, 0));
+}
+
+.mobilemenubar button,
+.mobilebarlogo button {
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.navlistmobile {
+  background: rgba(10, 8, 24, 0.97);
+  backdrop-filter: blur(14px);
+  border-left: 1px solid rgba(123, 92, 255, 0.4);
+  box-shadow: -10px 0 40px rgba(86, 35, 216, 0.35);
+}
+
+.navlistmobile ul li a {
+  display: block;
+  padding: 6px 0;
+  font-family: var(--title-font);
+  font-size: 18px;
+}
+
+.navlistmobile .dropdown_gamesmobile ul li a {
+  position: static;
+  height: auto;
+  background: none;
+  padding: 8px 0;
+  font-size: 15px;
+}
+
+.navlist ul li a.active,
+.navlist ul li a:hover {
+  text-shadow: 0 0 10px rgba(123, 92, 255, 0.9);
+}
+
+/* ---------- Futuristic polish ---------- */
+.title,
+.section-title,
+.con_data h1 {
+  filter: drop-shadow(0 0 14px rgba(123, 92, 255, 0.35));
+}
+
+.btn,
+.btn_2,
+.pk_btn,
+.login_button button {
+  position: relative;
+  letter-spacing: 0.5px;
+  transition: box-shadow 0.25s, transform 0.15s, background 0.25s;
+}
+
+.btn:hover,
+.btn_2:hover,
+.pk_btn:hover,
+.login_button button:hover {
+  box-shadow: var(--pk-glow);
+  transform: translateY(-1px);
+}
+
+.subtitle {
+  border-color: rgba(123, 92, 255, 0.55);
+  box-shadow: inset 0 0 12px rgba(123, 92, 255, 0.25);
+}
+
+.p_details,
+.pk_panel,
+.pk_card,
+.pk_post_card,
+.pk_stat,
+.news_card,
+.login_form,
+.singup_form {
+  position: relative;
+  background: linear-gradient(160deg, rgba(40, 32, 70, 0.55), rgba(24, 24, 28, 0.85));
+  border: 1px solid rgba(123, 92, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
+}
+
+.pk_card:hover,
+.pk_post_card:hover,
+.news_card:hover,
+.p_details:hover {
+  border-color: rgba(123, 92, 255, 0.7);
+  box-shadow: var(--pk-glow);
+}
+
+.news_card {
+  border-radius: 12px;
+  padding: 12px 12px 18px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.p_details {
+  border-radius: 14px;
+  padding: 24px 18px;
+  transition: box-shadow 0.25s, border-color 0.25s;
+}
+
+.gallery-item {
+  border: 1px solid rgba(123, 92, 255, 0.3);
+}
+
+.gallery-item:hover {
+  box-shadow: var(--pk-glow);
+}
+
+.prize_pool {
+  background: url("https://www.veeforu.com/wp-content/uploads/2023/01/Black-gaming-background-for-yt-thumbnail-1024x576.jpg") no-repeat center
+      center / cover,
+    url("/images/background/3.webp") no-repeat center center / cover;
+}
+
+.prize_pool h1 {
+  text-shadow: 0 0 24px rgba(123, 92, 255, 0.8);
+}
+
+.prize_data {
+  border-color: rgba(123, 92, 255, 0.6);
+  box-shadow: var(--pk-glow);
+}
+
+.prize_data h3,
+.tourmvp {
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+}
+
+.tourmvp {
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--title-font);
+}
+
+.pk_prize_for {
+  position: relative;
+  z-index: 99;
+  color: #d6d8dc;
+  margin-top: 10px;
+}
+
+.pk_mini_link {
+  font-family: var(--title-font);
+  font-size: 14px;
+  color: #fff;
+  border: 1px solid rgba(123, 92, 255, 0.7);
+  border-radius: 20px;
+  padding: 2px 14px;
+  text-decoration: none;
+}
+
+.pk_mini_link:hover {
+  box-shadow: var(--pk-glow);
+}
+
+.pk_rounded {
+  border-radius: 14px;
+}
+
+.pk_pay_badge {
+  display: grid;
+  place-items: center;
+  min-width: 140px;
+  min-height: 70px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-family: var(--title-font);
+  font-weight: 800;
+  font-size: 22px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.pk_pay_badge.mpesa {
+  background: #3aa335;
+  color: #fff;
+  box-shadow: 0 0 22px rgba(58, 163, 53, 0.5);
+}
+
+.pk_pay_badge.soon {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed #555;
+  color: #aaa;
+  font-size: 15px;
+}
+
+.pk_pay_badge small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pk_wa {
+  display: inline-flex !important;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 18px !important;
+  background: #1f9d55 !important;
+}
+
+.pk_select {
+  width: 100%;
+  height: 45px;
+  background: transparent;
+  border: 1px solid #555;
+  color: #fff;
+  padding: 0 10px;
+  border-radius: 4px;
+}
+
+.pk_select option {
+  background: #222;
+}
+
+/* Inner pages (tournaments, dashboard, organiser…) sit under the original
+   see-through header, with the original page-top picture behind them. */
+.pk_page {
+  position: relative;
+  padding-top: 210px;
+  background: #1d1d1e;
+  isolation: isolate;
+}
+
+.pk_page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 460px;
+  background: linear-gradient(180deg, rgba(29, 29, 30, 0.25) 0%, #1d1d1e 100%), url("/images/news_bg.webp") center top / cover no-repeat;
+  z-index: -1;
+}
+
+.pk_page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(123, 92, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(123, 92, 255, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, transparent 0, #000 300px, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 300px, #000 70%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.pk_page .pk_hero img {
+  box-shadow: var(--pk-glow);
+}
+
+/* ---------- Phone fixes for the original sections ---------- */
+@media (max-width: 875px) {
+  .pk_page {
+    padding-top: 170px;
+  }
+
+  .pk_logo {
+    font-size: 28px;
+  }
+
+  .pk_logo_pad {
+    font-size: 36px;
+  }
+
+  .upcoming-item {
+    gap: 6px;
+  }
+
+  .upcoming-card .card-title {
+    font-size: 1.15rem;
+  }
+
+  .upcoming-card.left .card-title {
+    margin-inline-end: 16px;
+  }
+
+  .upcoming-card.right .card-title {
+    margin-inline-start: 16px;
+  }
+
+  .upcoming-card .card-banner {
+    max-height: 70px;
+  }
+
+  .upcoming-card .card-meta {
+    font-size: 0.75rem;
+    padding: 4px 14px;
+  }
+
+  .upcoming-time {
+    margin-block: 20px 10px;
+  }
+
+  .news_card {
+    width: 100%;
+  }
+
+  .prize_pool {
+    padding: 5rem 0;
+  }
+
+  .prize_data {
+    font-size: 1.4rem;
+  }
+
+  .prize_data h3 {
+    padding: 0.8rem 2rem;
+  }
+
+  .tourmvp {
+    padding: 1rem 1.5rem;
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .singup_form,
+  .login_form {
+    min-width: 0;
+    max-width: calc(100% - 24px);
+    width: 100%;
+    margin: 11rem 12px 4rem;
+    padding: 1.6rem;
+  }
+
+  .top_news_title,
+  .top_contact {
+    height: auto;
+    padding-top: 11rem;
+    padding-bottom: 4rem;
+  }
+
+  .top_news_title h2,
+  .top_contact h2 {
+    font-size: 2.6rem;
+    line-height: 1.1;
+  }
+
+  .news_cards_sec {
+    margin: 3rem 0;
+  }
+
+  .contact_form form {
+    flex-direction: column;
+  }
+
+  .left_contact,
+  .right_textara_contact {
+    width: 100%;
+  }
+
+  .s_img2 {
+    max-width: 100%;
+  }
+
+  .pk_pay_badge {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+@media (max-width: 875px) {
+  .contact_form {
+    padding: 2rem 15px 4rem;
+  }
+
+  .contact_form p {
+    font-size: 1.05rem;
+  }
+}
+
+.lsbtn a:only-child button {
+  border-radius: 50px;
+  border-right: 0;
+}
+
+#form_subscribe .text-center {
+  position: relative;
+}
+
+#form_subscribe input {
+  padding-right: 56px;
+}
+
+#form_subscribe button {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+
+.gallery-item img.pk_fallback {
+  object-fit: contain;
+  background: #141416;
+  padding: 30px;
+}
+
+@media (max-width: 875px) {
+  .upcoming-item {
+    grid-template-columns: 1fr;
+  }
+
+  .upcoming-card {
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 10px 14px;
+  }
+
+  .upcoming-card::before {
+    width: 100%;
+    height: 100%;
+    clip-path: none !important;
+    border-radius: 12px;
+  }
+
+  .upcoming-card .card-banner {
+    display: none;
+  }
+
+  .upcoming-card.left .card-title,
+  .upcoming-card.right .card-title {
+    margin: 0;
+    text-align: center;
+  }
+
+  .upcoming-card .card-meta,
+  .upcoming-card.left .card-meta,
+  .upcoming-card.right .card-meta {
+    position: static;
+    transform: none;
+    clip-path: none;
+    border-radius: 20px;
+  }
+}
